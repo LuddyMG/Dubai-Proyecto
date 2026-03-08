@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dubai Finance OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-l: #E8C97A;
+  --gold-d: #8A6B2A;
+  --gold-glow: rgba(201,168,76,0.15);
+  --bg: #07090D;
+  --bg2: #0C0F17;
+  --bg3: #111520;
+  --surface: #161B28;
+  --surface2: #1E2538;
+  --border: rgba(201,168,76,0.12);
+  --border2: rgba(201,168,76,0.28);
+  --text: #EDE9E0;
+  --text2: #9B9689;
+  --text3: #5C5A54;
+  --green: #22C55E;
+  --green-bg: rgba(34,197,94,0.1);
+  --red: #EF4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --amber: #F59E0B;
+  --amber-bg: rgba(245,158,11,0.1);
+  --blue: #3B82F6;
+  --r: 12px;
+  --r-sm: 8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body { 
+  height: 100%; 
+  background: var(--bg); 
+  color: var(--text); 
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overscroll-behavior: none;
+}
+
+/* ── SPLASH ── */
+#splash {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+  animation: splashOut 0.5s ease 1.8s forwards;
+}
+@keyframes splashOut {
+  to { opacity: 0; pointer-events: none; }
+}
+.splash-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px; letter-spacing: 6px;
+  text-transform: uppercase; color: var(--gold);
+  opacity: 0; animation: fadeUp 0.6s ease 0.3s forwards;
+}
+.splash-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px; font-weight: 700;
+  color: var(--text); line-height: 1.1; text-align: center;
+  opacity: 0; animation: fadeUp 0.6s ease 0.6s forwards;
+}
+.splash-title em { color: var(--gold); font-style: italic; }
+.splash-line {
+  width: 40px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0; animation: fadeUp 0.6s ease 0.9s forwards;
+}
+.splash-sub {
+  font-size: 13px; color: var(--text2); text-align: center;
+  max-width: 260px; line-height: 1.6;
+  opacity: 0; animation: fadeUp 0.6s ease 1.1s forwards;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── APP SHELL ── */
+#app {
+  max-width: 480px; margin: 0 auto;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  opacity: 0; animation: fadeIn 0.5s ease 2s forwards;
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* ── TOP BAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(7,9,13,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.topbar-logo span { color: var(--gold); font-style: italic; }
+.topbar-badge {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+  background: var(--gold); color: var(--bg);
+  padding: 3px 8px; border-radius: 20px;
+  text-transform: uppercase;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; z-index: 50;
+  background: rgba(7,9,13,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px; padding: 10px 4px;
+  cursor: pointer; transition: all 0.2s;
+  border: none; background: none; color: var(--text3);
+}
+.nav-item.active { color: var(--gold); }
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-label { font-size: 9px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px 100px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; animation: slideIn 0.3s ease; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--text); margin-bottom: 4px;
+}
+.section-title em { color: var(--gold); font-style: italic; }
+.section-sub {
+  font-size: 13px; color: var(--text2);
+  margin-bottom: 24px; line-height: 1.5;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-d), transparent);
+}
+
+.card-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--gold-d);
+  margin-bottom: 14px;
+}
+
+/* ── INPUTS ── */
+.input-row {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 16px;
+}
+.input-row:last-child { margin-bottom: 0; }
+
+.input-label {
+  font-size: 11px; font-weight: 500; color: var(--text2);
+  letter-spacing: 0.5px;
+}
+
+.input-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.input-prefix {
+  position: absolute; left: 14px;
+  font-size: 13px; color: var(--text3); pointer-events: none;
+}
+input[type="number"], select {
+  width: 100%; background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text); font-family: 'Outfit', sans-serif;
+  font-size: 16px; font-weight: 400;
+  padding: 13px 14px 13px 36px;
+  outline: none; transition: border-color 0.2s;
+  -moz-appearance: textfield;
+  appearance: none;
+}
+input[type="number"]:focus, select:focus { border-color: var(--gold-d); }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.input-hint { font-size: 11px; color: var(--text3); }
+
+.select-wrap { position: relative; }
+.select-wrap::after {
+  content: '▾'; position: absolute; right: 14px; top: 50%;
+  transform: translateY(-50%); color: var(--text3);
+  pointer-events: none; font-size: 12px;
+}
+.select-wrap select { padding-left: 14px; cursor: pointer; }
+
+/* ── CALCULATE BTN ── */
+.calc-btn {
+  width: 100%; padding: 16px;
+  background: var(--gold); color: var(--bg);
+  border: none; border-radius: var(--r);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s;
+  margin-top: 8px;
+}
+.calc-btn:active { transform: scale(0.98); background: var(--gold-l); }
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 12px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 14px;
+  position: relative; overflow: hidden;
+}
+.kpi-card.highlight {
+  background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, var(--surface) 100%);
+  border-color: var(--border2);
+}
+.kpi-label {
+  font-size: 9px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text3);
+  margin-bottom: 8px;
+}
+.kpi-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--text); line-height: 1;
+  margin-bottom: 4px;
+}
+.kpi-value.gold { color: var(--gold-l); }
+.kpi-value.green { color: var(--green); }
+.kpi-value.red { color: var(--red); }
+.kpi-value.amber { color: var(--amber); }
+.kpi-sub { font-size: 10px; color: var(--text3); line-height: 1.4; }
+
+/* ── VERDICT ── */
+.verdict {
+  border-radius: var(--r); padding: 18px;
+  margin-bottom: 12px; position: relative;
+}
+.verdict.good { background: var(--green-bg); border: 1px solid rgba(34,197,94,0.2); }
+.verdict.warn  { background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.2); }
+.verdict.bad   { background: var(--red-bg);   border: 1px solid rgba(239,68,68,0.2); }
+.verdict-icon  { font-size: 28px; margin-bottom: 8px; }
+.verdict-title { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 6px; }
+.verdict-text  { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* ── BREAKDOWN BARS ── */
+.breakdown-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.br-label { font-size: 12px; color: var(--text2); width: 110px; flex-shrink: 0; }
+.br-track { flex: 1; height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.br-fill  { height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.br-amt   { font-size: 11px; color: var(--text); width: 62px; text-align: right; flex-shrink: 0; }
+
+/* ── SCENARIO CARDS ── */
+.scenario-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.scenario-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 12px;
+  cursor: pointer; transition: all 0.2s;
+}
+.scenario-card:active { transform: scale(0.97); }
+.sc-name  { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.sc-mult  { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 4px; }
+.sc-net   { font-size: 11px; }
+.sc-tag   { display: inline-block; font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 7px; border-radius: 20px; margin-top: 6px; }
+.sc-tag.good  { background: var(--green-bg); color: var(--green); }
+.sc-tag.warn  { background: var(--amber-bg); color: var(--amber); }
+.sc-tag.bad   { background: var(--red-bg);   color: var(--red); }
+
+/* ── TAX SECTION ── */
+.tax-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.tax-row:last-child { border-bottom: none; }
+.tax-key   { font-size: 13px; color: var(--text2); }
+.tax-val   { font-size: 14px; font-weight: 500; color: var(--text); }
+.tax-val.big { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--gold-l); }
+
+/* ── QUARTERLY ── */
+.quarter-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r-sm); padding: 14px;
+  margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.q-name { font-size: 13px; font-weight: 500; }
+.q-reserve { font-size: 18px; font-family: 'Playfair Display', serif; color: var(--amber); }
+.q-cumul { font-size: 11px; color: var(--text3); }
+
+/* ── RUNWAY BAR ── */
+.runway-visual {
+  background: var(--bg2); border-radius: var(--r);
+  padding: 16px; margin-bottom: 12px;
+}
+.runway-label { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
+.runway-track { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.runway-fill  { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.runway-ticks { display: flex; justify-content: space-between; }
+.runway-tick  { font-size: 9px; color: var(--text3); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 48px 24px;
+  color: var(--text2);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+.empty-text { font-size: 14px; line-height: 1.6; }
+
+/* ── DIVIDER ── */
+.gold-divider {
+  width: 40px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 20px auto;
+}
+
+/* ── PILL TAG ── */
+.pill {
+  display: inline-block; font-size: 10px; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 20px;
+  background: var(--gold-glow); color: var(--gold);
+  border: 1px solid var(--border2);
+  margin-bottom: 12px;
+}
+
+/* ── MONTH ROW ── */
+.month-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 14px; border-radius: var(--r-sm);
+  margin-bottom: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.month-name { font-size: 13px; font-weight: 500; width: 32px; }
+.month-income { font-size: 12px; color: var(--green); }
+.month-costs  { font-size: 12px; color: var(--text2); }
+.month-net    { font-size: 13px; font-weight: 600; }
+.month-net.pos { color: var(--gold-l); }
+.month-net.neg { color: var(--red); }
+.month-cumul  { font-size: 11px; color: var(--text3); text-align: right; }
+
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">Dubai Finance OS</div>
+  <div class="splash-title">Know Your<br><em>Numbers</em></div>
+  <div class="splash-line"></div>
+  <div class="splash-sub">Financial clarity for expats & founders in Dubai</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">Dubai <span>Finance</span> OS</div>
+    <div class="topbar-badge">Premium</div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area">
+
+    <!-- ══ PAGE: SETUP ══ -->
+    <div class="page active" id="page-setup">
+      <div class="section-title">Your <em>Setup</em></div>
+      <div class="section-sub">Fill in your numbers. Everything updates automatically.</div>
+
+      <div class="card">
+        <div class="card-label">💼 Income</div>
+        <div class="input-row">
+          <div class="input-label">Monthly Revenue / Income</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-income" value="8000" inputmode="decimal">
+          </div>
+          <span class="input-hint">Your avg monthly before any costs</span>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Income Type</div>
+          <div class="select-wrap">
+            <select id="s-type">
+              <option value="business">Business Owner</option>
+              <option value="freelance">Freelancer</option>
+              <option value="employee">Employee</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Monthly Growth Rate</div>
+          <div class="input-wrap"><span class="input-prefix">%</span>
+            <input type="number" id="s-growth" value="2" step="0.5" inputmode="decimal">
+          </div>
+          <span class="input-hint">0 if income is stable</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">🏠 Dubai Living Costs</div>
+        <div class="input-row">
+          <div class="input-label">Rent</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-rent" value="2500" inputmode="decimal">
+          </div>
+          <span class="input-hint">Studio $1.2K · 1BR $2–3.5K · 2BR $3.5–6K</span>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Food & Dining</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-food" value="800" inputmode="decimal">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Transport</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-transport" value="400" inputmode="decimal">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Health Insurance</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-health" value="300" inputmode="decimal">
+          </div>
+          <span class="input-hint">Mandatory in Dubai</span>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Entertainment & Lifestyle</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-entertain" value="600" inputmode="decimal">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Miscellaneous</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-misc" value="400" inputmode="decimal">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">🏦 Financial Position</div>
+        <div class="input-row">
+          <div class="input-label">Current Savings (USD)</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-savings" value="20000" inputmode="decimal">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Monthly Savings Goal</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-goal" value="2000" inputmode="decimal">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">🏢 Business & Tax</div>
+        <div class="input-row">
+          <div class="input-label">Business Monthly Expenses</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-bizexp" value="1500" inputmode="decimal">
+          </div>
+          <span class="input-hint">Software, tools, contractors</span>
+        </div>
+        <div class="input-row">
+          <div class="input-label">Estimated Annual Net Profit</div>
+          <div class="input-wrap"><span class="input-prefix">$</span>
+            <input type="number" id="s-profit" value="78000" inputmode="decimal">
+          </div>
+          <span class="input-hint">UAE CT applies above ~$102K/yr</span>
+        </div>
+      </div>
+
+      <button class="calc-btn" onclick="calculate()">Calculate My Numbers →</button>
+    </div>
+
+    <!-- ══ PAGE: DASHBOARD ══ -->
+    <div class="page" id="page-dashboard">
+      <div class="pill">Live Dashboard</div>
+      <div class="section-title">Your <em>Picture</em></div>
+      <div class="section-sub" id="dash-sub">Based on your current setup</div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Monthly Net</div>
+          <div class="kpi-value gold" id="kpi-net">—</div>
+          <div class="kpi-sub" id="kpi-net-sub">after all costs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Runway</div>
+          <div class="kpi-value" id="kpi-runway">—</div>
+          <div class="kpi-sub">months if income stops</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Costs</div>
+          <div class="kpi-value" id="kpi-costs">—</div>
+          <div class="kpi-sub">per month</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tax Reserve</div>
+          <div class="kpi-value amber" id="kpi-tax">—</div>
+          <div class="kpi-sub">monthly set aside</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Dividend</div>
+          <div class="kpi-value green" id="kpi-dividend">—</div>
+          <div class="kpi-sub">safe withdrawal</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Annual Savings</div>
+          <div class="kpi-value" id="kpi-annual">—</div>
+          <div class="kpi-sub">projected</div>
+        </div>
+      </div>
+
+      <!-- Verdict -->
+      <div class="verdict" id="verdict">
+        <div class="verdict-icon" id="verdict-icon">⏳</div>
+        <div class="verdict-title" id="verdict-title">Calculating...</div>
+        <div class="verdict-text" id="verdict-text">Run the setup first.</div>
+      </div>
+
+      <!-- Runway visual -->
+      <div class="runway-visual">
+        <div class="runway-label">Financial Runway</div>
+        <div class="runway-track">
+          <div class="runway-fill" id="runway-fill" style="width:0%; background: var(--green)"></div>
+        </div>
+        <div class="runway-ticks">
+          <div class="runway-tick">0</div>
+          <div class="runway-tick">3 mo</div>
+          <div class="runway-tick">6 mo</div>
+          <div class="runway-tick">12 mo</div>
+        </div>
+      </div>
+
+      <!-- Cost breakdown -->
+      <div class="card">
+        <div class="card-label">Cost Breakdown</div>
+        <div id="breakdown-bars"></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: 12-MONTH PLAN ══ -->
+    <div class="page" id="page-plan">
+      <div class="pill">Projection</div>
+      <div class="section-title">12-Month <em>Plan</em></div>
+      <div class="section-sub">Monthly projection with income growth applied</div>
+
+      <div class="card" style="padding: 12px 14px; margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--text3); padding: 0 0 8px;">
+          <span style="width:32px">Mo.</span>
+          <span style="color:var(--green)">Income</span>
+          <span>Costs</span>
+          <span>Net</span>
+          <span style="text-align:right; width:68px">Cumulative</span>
+        </div>
+        <div id="month-rows"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Annual Summary</div>
+        <div class="tax-row">
+          <span class="tax-key">Total Income</span>
+          <span class="tax-val" id="plan-total-income">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Total Costs</span>
+          <span class="tax-val" id="plan-total-costs">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Total Net</span>
+          <span class="tax-val big" id="plan-total-net">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">End Balance</span>
+          <span class="tax-val" style="color:var(--gold-l)" id="plan-end-balance">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: TAX ══ -->
+    <div class="page" id="page-tax">
+      <div class="pill">UAE 9% CT</div>
+      <div class="section-title">Tax <em>Planner</em></div>
+      <div class="section-sub">Simulation based on UAE Corporate Tax law. Not financial advice.</div>
+
+      <div class="card">
+        <div class="card-label">Tax Calculation</div>
+        <div class="tax-row">
+          <span class="tax-key">Annual Revenue</span>
+          <span class="tax-val" id="tax-revenue">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Annual Expenses</span>
+          <span class="tax-val" id="tax-expenses">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Net Profit</span>
+          <span class="tax-val" id="tax-profit">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">CT Threshold</span>
+          <span class="tax-val">$102,000</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Taxable Amount</span>
+          <span class="tax-val" id="tax-taxable">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Annual Tax Due</span>
+          <span class="tax-val big" id="tax-annual">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Monthly Reserve Needed</span>
+          <span class="tax-val" style="color:var(--amber)" id="tax-monthly">—</span>
+        </div>
+        <div class="tax-row">
+          <span class="tax-key">Effective Tax Rate</span>
+          <span class="tax-val" id="tax-rate">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Quarterly Reserve Schedule</div>
+        <div id="quarters"></div>
+      </div>
+
+      <div class="card" style="background: var(--amber-bg); border-color: rgba(245,158,11,0.2);">
+        <div style="font-size:12px; color:var(--text2); line-height:1.7;">
+          ⚠️ <strong style="color:var(--amber)">Disclaimer:</strong> This is a planning simulation only. UAE Corporate Tax regulations may change. Always consult a licensed UAE-registered accountant for official tax obligations.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SCENARIOS ══ -->
+    <div class="page" id="page-scenarios">
+      <div class="pill">Stress Test</div>
+      <div class="section-title">What-If <em>Scenarios</em></div>
+      <div class="section-sub">See how your finances hold under different income levels</div>
+
+      <div class="scenario-grid" id="scenario-cards"></div>
+
+      <div class="card" style="margin-top: 12px;">
+        <div class="card-label">Scenario Detail</div>
+        <div id="scenario-detail">
+          <div class="empty-state">
+            <div class="empty-icon">👆</div>
+            <div class="empty-text">Tap a scenario above to see the full breakdown</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end scroll-area -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchPage('setup', this)">
+      <div class="nav-icon">⚙️</div>
+      <div class="nav-label">Setup</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('dashboard', this)">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Dashboard</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('plan', this)">
+      <div class="nav-icon">📅</div>
+      <div class="nav-label">12-Month</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('tax', this)">
+      <div class="nav-icon">🧾</div>
+      <div class="nav-label">Tax</div>
+    </button>
+    <button class="nav-item" onclick="switchPage('scenarios', this)">
+      <div class="nav-icon">📈</div>
+      <div class="nav-label">Scenarios</div>
+    </button>
+  </nav>
+
+</div><!-- end app -->
+
+<script>
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let state = {};
+
+function fmt(n, decimals=0) {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (abs >= 1000000) return sign + '$' + (abs/1000000).toFixed(1) + 'M';
+  if (abs >= 1000)    return sign + '$' + Math.round(abs).toLocaleString('en-US');
+  return sign + '$' + abs.toFixed(decimals);
+}
+
+function fmtPct(n) { return (n*100).toFixed(1) + '%'; }
+
+function switchPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  document.querySelector('.scroll-area').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getInputs() {
+  return {
+    income:    parseFloat(document.getElementById('s-income').value)    || 0,
+    growth:    parseFloat(document.getElementById('s-growth').value)    / 100 || 0,
+    type:      document.getElementById('s-type').value,
+    rent:      parseFloat(document.getElementById('s-rent').value)      || 0,
+    food:      parseFloat(document.getElementById('s-food').value)      || 0,
+    transport: parseFloat(document.getElementById('s-transport').value) || 0,
+    health:    parseFloat(document.getElementById('s-health').value)    || 0,
+    entertain: parseFloat(document.getElementById('s-entertain').value) || 0,
+    misc:      parseFloat(document.getElementById('s-misc').value)      || 0,
+    savings:   parseFloat(document.getElementById('s-savings').value)   || 0,
+    goal:      parseFloat(document.getElementById('s-goal').value)      || 0,
+    bizexp:    parseFloat(document.getElementById('s-bizexp').value)    || 0,
+    profit:    parseFloat(document.getElementById('s-profit').value)    || 0,
+  };
+}
+
+function computeCore(inp) {
+  const living = inp.rent + inp.food + inp.transport + inp.health + inp.entertain + inp.misc;
+  const totalCosts = living + inp.bizexp;
+  const taxable = Math.max(0, inp.profit - 102000);
+  const annualTax = inp.type !== 'employee' ? taxable * 0.09 : 0;
+  const monthlyTax = annualTax / 12;
+  const allCosts = totalCosts + monthlyTax;
+  const net = inp.income - allCosts;
+  const runway = allCosts > 0 ? inp.savings / allCosts : 99;
+  const dividend = Math.max(0, net - inp.goal);
+  return { living, totalCosts, annualTax, monthlyTax, allCosts, net, runway, dividend };
+}
+
+function calculate() {
+  const inp = getInputs();
+  state.inp = inp;
+  const core = computeCore(inp);
+  state.core = core;
+
+  updateDashboard(inp, core);
+  updatePlan(inp, core);
+  updateTax(inp, core);
+  updateScenarios(inp, core);
+
+  // Switch to dashboard
+  switchPage('dashboard', document.querySelectorAll('.nav-item')[1]);
+}
+
+function updateDashboard(inp, core) {
+  const setKPI = (id, val, cls) => {
+    const el = document.getElementById(id);
+    el.textContent = val;
+    el.className = 'kpi-value ' + (cls||'');
+  };
+
+  const netCls = core.net >= 0 ? 'gold' : 'red';
+  setKPI('kpi-net', fmt(core.net), netCls);
+  document.getElementById('kpi-net-sub').textContent =
+    core.net >= 0 ? 'after all costs & tax' : 'shortfall per month';
+
+  const runwayCls = core.runway >= 6 ? 'green' : core.runway >= 3 ? 'amber' : 'red';
+  setKPI('kpi-runway', core.runway >= 99 ? '∞' : core.runway.toFixed(1), runwayCls);
+  setKPI('kpi-costs', fmt(core.allCosts));
+  setKPI('kpi-tax', fmt(core.monthlyTax), 'amber');
+  setKPI('kpi-dividend', fmt(core.dividend), 'green');
+  setKPI('kpi-annual', fmt(core.net * 12), core.net >= 0 ? '' : 'red');
+
+  // Runway bar
+  const runwayPct = Math.min(100, (core.runway / 12) * 100);
+  const rfill = document.getElementById('runway-fill');
+  setTimeout(() => { rfill.style.width = runwayPct + '%'; }, 100);
+  rfill.style.background = core.runway >= 6 ? 'var(--green)' : core.runway >= 3 ? 'var(--amber)' : 'var(--red)';
+
+  // Verdict
+  const vbox = document.getElementById('verdict');
+  const costRatio = core.allCosts / inp.income;
+  let vClass, vIcon, vTitle, vText;
+  if (core.net < 0) {
+    vClass = 'bad'; vIcon = '🚨';
+    vTitle = 'Not sustainable in Dubai';
+    vText = `You're ${fmt(Math.abs(core.net))}/month over budget. At this rate your savings run out in ${core.runway.toFixed(0)} months. Increase income or reduce costs before moving.`;
+  } else if (costRatio > 0.85) {
+    vClass = 'warn'; vIcon = '⚠️';
+    vTitle = 'Tight — manageable but risky';
+    vText = `${fmtPct(costRatio)} of your income goes to costs. One bad month could be a problem. A 20–30% income increase would give you real stability.`;
+  } else if (core.runway >= 6 && core.net >= inp.goal) {
+    vClass = 'good'; vIcon = '✅';
+    vTitle = 'Dubai works for you';
+    vText = `Strong position. ${fmt(core.net)}/mo net, ${core.runway.toFixed(0)}-month runway, and safe to withdraw ${fmt(core.dividend)}/mo from your business.`;
+  } else {
+    vClass = 'warn'; vIcon = '🟡';
+    vTitle = 'Dubai is viable — with care';
+    vText = `Numbers work but margins are slim. Build your runway to 6+ months before relocating and review business expenses.`;
+  }
+  vbox.className = 'verdict ' + vClass;
+  document.getElementById('verdict-icon').textContent = vIcon;
+  document.getElementById('verdict-title').textContent = vTitle;
+  document.getElementById('verdict-text').textContent = vText;
+
+  // Breakdown bars
+  const items = [
+    { label: 'Rent',        val: inp.rent,      color: '#3B82F6' },
+    { label: 'Food',        val: inp.food,      color: '#C9A84C' },
+    { label: 'Transport',   val: inp.transport, color: '#8B5CF6' },
+    { label: 'Insurance',   val: inp.health,    color: '#22C55E' },
+    { label: 'Entertain.',  val: inp.entertain, color: '#EF4444' },
+    { label: 'Business',    val: inp.bizexp,    color: '#F97316' },
+    { label: 'Tax Reserve', val: core.monthlyTax, color: '#F59E0B' },
+    { label: 'Misc.',       val: inp.misc,      color: '#6B7280' },
+  ].filter(i => i.val > 0);
+
+  const maxVal = Math.max(...items.map(i => i.val));
+  document.getElementById('breakdown-bars').innerHTML = items.map(it => `
+    <div class="breakdown-row">
+      <div class="br-label">${it.label}</div>
+      <div class="br-track"><div class="br-fill" style="width:${(it.val/maxVal*100).toFixed(1)}%; background:${it.color}"></div></div>
+      <div class="br-amt">${fmt(it.val)}</div>
+    </div>
+  `).join('');
+}
+
+function updatePlan(inp, core) {
+  const rows = [];
+  let cumul = inp.savings;
+  let totalIncome = 0, totalCosts = 0, totalNet = 0;
+
+  for (let m = 0; m < 12; m++) {
+    const monthIncome = inp.income * Math.pow(1 + inp.growth, m);
+    const monthCosts  = core.allCosts;
+    const monthNet    = monthIncome - monthCosts;
+    cumul += monthNet;
+    totalIncome += monthIncome;
+    totalCosts  += monthCosts;
+    totalNet    += monthNet;
+    rows.push({ month: MONTHS[m], income: monthIncome, costs: monthCosts, net: monthNet, cumul });
+  }
+
+  document.getElementById('month-rows').innerHTML = rows.map(r => `
+    <div class="month-row">
+      <div class="month-name">${r.month}</div>
+      <div class="month-income">${fmt(r.income)}</div>
+      <div class="month-costs">${fmt(r.costs)}</div>
+      <div class="month-net ${r.net >= 0 ? 'pos' : 'neg'}">${fmt(r.net)}</div>
+      <div class="month-cumul">${fmt(r.cumul)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('plan-total-income').textContent = fmt(totalIncome);
+  document.getElementById('plan-total-costs').textContent  = fmt(totalCosts);
+  document.getElementById('plan-total-net').textContent    = fmt(totalNet);
+  document.getElementById('plan-end-balance').textContent  = fmt(rows[11].cumul);
+}
+
+function updateTax(inp, core) {
+  const annRev = inp.income * 12;
+  const annExp = inp.bizexp * 12;
+  const taxable = Math.max(0, inp.profit - 102000);
+
+  document.getElementById('tax-revenue').textContent  = fmt(annRev);
+  document.getElementById('tax-expenses').textContent = fmt(annExp);
+  document.getElementById('tax-profit').textContent   = fmt(inp.profit);
+  document.getElementById('tax-taxable').textContent  = fmt(taxable);
+  document.getElementById('tax-annual').textContent   = fmt(core.annualTax);
+  document.getElementById('tax-monthly').textContent  = fmt(core.monthlyTax) + '/mo';
+  document.getElementById('tax-rate').textContent     = inp.profit > 0 ? fmtPct(core.annualTax / inp.profit) : '0%';
+
+  const quarters = ['Q1 Jan–Mar','Q2 Apr–Jun','Q3 Jul–Sep','Q4 Oct–Dec'];
+  let cum = 0;
+  document.getElementById('quarters').innerHTML = quarters.map((q, i) => {
+    const qTax = core.monthlyTax * 3;
+    cum += qTax;
+    return `
+      <div class="quarter-card">
+        <div>
+          <div class="q-name">${q}</div>
+          <div class="q-cumul">Cumulative: ${fmt(cum)}</div>
+        </div>
+        <div class="q-reserve">${fmt(qTax)}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateScenarios(inp, core) {
+  const scenarios = [
+    { name: 'Stress', mult: 0.70, color: '#EF4444', change: '−30%' },
+    { name: 'Conservative', mult: 0.90, color: '#F59E0B', change: '−10%' },
+    { name: 'Base Case', mult: 1.00, color: '#C9A84C', change: 'Current' },
+    { name: 'Optimistic', mult: 1.20, color: '#22C55E', change: '+20%' },
+    { name: 'Best Case', mult: 1.50, color: '#16A34A', change: '+50%' },
+  ];
+
+  state.scenarios = scenarios.map(sc => {
+    const scInp = { ...inp, income: inp.income * sc.mult };
+    const scCore = computeCore(scInp);
+    const tag = scCore.net < 0 ? 'bad' : scCore.runway < 3 ? 'warn' : 'good';
+    const tagLabel = scCore.net < 0 ? '🔴 Unsustainable' : scCore.runway < 3 ? '🟡 Risky' : '✅ Healthy';
+    return { ...sc, scInp, scCore, tag, tagLabel };
+  });
+
+  document.getElementById('scenario-cards').innerHTML = state.scenarios.map((sc, idx) => `
+    <div class="scenario-card" onclick="showScenarioDetail(${idx})" style="border-color: ${sc.color}22">
+      <div class="sc-name" style="color:${sc.color}">${sc.name}</div>
+      <div class="sc-mult" style="color:${sc.color}">${sc.change}</div>
+      <div class="sc-net" style="color:var(--text2)">Net: <strong style="color:${sc.scCore.net>=0?'var(--gold-l)':'var(--red)'}">${fmt(sc.scCore.net)}</strong></div>
+      <div><span class="sc-tag ${sc.tag}">${sc.tagLabel}</span></div>
+    </div>
+  `).join('');
+}
+
+function showScenarioDetail(idx) {
+  const sc = state.scenarios[idx];
+  document.getElementById('scenario-detail').innerHTML = `
+    <div style="margin-bottom:12px">
+      <div style="font-family:'Playfair Display',serif; font-size:20px; color:${sc.color}; margin-bottom:4px">${sc.name} — ${sc.change}</div>
+      <div style="font-size:12px; color:var(--text2)">Monthly income: ${fmt(sc.scInp.income)}</div>
+    </div>
+    <div class="tax-row"><span class="tax-key">Monthly Income</span><span class="tax-val" style="color:var(--green)">${fmt(sc.scInp.income)}</span></div>
+    <div class="tax-row"><span class="tax-key">Total Costs</span><span class="tax-val">${fmt(sc.scCore.allCosts)}</span></div>
+    <div class="tax-row"><span class="tax-key">Monthly Net</span><span class="tax-val" style="color:${sc.scCore.net>=0?'var(--gold-l)':'var(--red)'}">${fmt(sc.scCore.net)}</span></div>
+    <div class="tax-row"><span class="tax-key">Financial Runway</span><span class="tax-val">${sc.scCore.runway >= 99 ? '∞' : sc.scCore.runway.toFixed(1)} months</span></div>
+    <div class="tax-row"><span class="tax-key">Annual Net</span><span class="tax-val">${fmt(sc.scCore.net * 12)}</span></div>
+    <div class="tax-row"><span class="tax-key">Cost Ratio</span><span class="tax-val">${fmtPct(sc.scCore.allCosts / sc.scInp.income)}</span></div>
+    <div style="margin-top:12px"><span class="sc-tag ${sc.tag}" style="font-size:11px; padding:5px 12px">${sc.tagLabel}</span></div>
+  `;
+}
+
+// Auto-calculate on load with defaults
+window.addEventListener('load', () => { setTimeout(calculate, 2200); });
+</script>
+</body>
+</html>
